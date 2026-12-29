@@ -22,7 +22,6 @@ process FASTQC {
 
 process TRIMMOMATIC {
     publishDir "results/trimmomatic", mode: 'copy'
-    container 'staphb/trimmomatic:0.39'
 
     input:
     tuple val(sample), path(reads1), path(reads2)
@@ -32,7 +31,7 @@ process TRIMMOMATIC {
 
     script:
     """
-    trimmomatic PE -threads 2 \
+    trimmomatic PE -phred33 -threads 2 \
         ${reads1} ${reads2} \
         ${sample}_1.trimmed.fastq.gz ${sample}_1.unpaired.fastq.gz \
         ${sample}_2.trimmed.fastq.gz ${sample}_2.unpaired.fastq.gz \
@@ -83,6 +82,8 @@ process DADA2 {
       seqtab <- makeSequenceTable(mergers)
       seqtab.nochim <- removeBimeraDenovo(seqtab, method="consensus", multithread=TRUE)
 
+      rownames(seqtab.nochim) <- "${sample_id}"
+
       # export ASV table (TSV)
       asv_table_file <- paste0("${sample_id}_ASV_table.txt")
       write.table(t(seqtab.nochim),
@@ -103,17 +104,19 @@ process FASTA_FIX {
     tuple val(sample_id), path(table), path(fasta)
 
     output:
-    tuple val(sample_id), path(table), path("${fasta.baseName}_fixed.fasta")
+    tuple val(sample_id), path("${table.baseName}_fixed.txt"), path("${fasta.baseName}_fixed.fasta")
 
     script:
     """
     awk '/^>/{print ">seq" ++i; next} {print}' ${fasta} > ${fasta.baseName}_fixed.fasta
+
+    # The table lists ASVs in the same order: give it the same IDs
+    awk 'BEGIN{FS=OFS="\\t"} NR==1{\$1="#OTU ID"} NR>1{\$1="seq" (NR-1)} {print}' ${table} > ${table.baseName}_fixed.txt
     """
 }
 
 
 process QIIME2 {
-    container "quay.io/qiime2/amplicon:2025.7"
     publishDir "results/qiime2", mode: 'copy'
 
     input:
@@ -122,6 +125,7 @@ process QIIME2 {
     output:
     path "qiime2_output/${sample_id}_taxonomy.qza"
     path "qiime2_output/${sample_id}_ASV.qza"
+    path "qiime2_output/${sample_id}_table.qza"
 
     script:
     """

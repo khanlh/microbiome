@@ -60,7 +60,7 @@ nextflow run main_3.nf \
 
 > **Important:** This pipeline **does not currently include** a normalization step such as rarefaction. However, it is **strongly recommended** to normalize your feature table before performing any diversity analysis or taxonomic comparisons, to account for differences in sequencing depth across samples.
 
-After the pipeline finishes denoising with DADA2 and produces `table.qza`, you should manually normalize the table using QIIME2 or another appropriate tool.
+After the pipeline finishes denoising with DADA2 and produces `<sample>_table.qza`, you should manually normalize the table using QIIME2 or another appropriate tool.
 
 ---
 
