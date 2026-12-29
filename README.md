@@ -11,7 +11,18 @@
 
 ## Run pipeline
    
-                    nextflow run main_3.nf -c nextflow.config
+```bash
+nextflow run main_3.nf \
+  --reads '/path/to/fastq/*_{1,2}.fastq.gz' \
+  --db_dir /absolute/path/to/db \
+  --database /db/Greengenes/gg_13_8_otus/gg13_8_classifier.qza
+```
+
+- `--reads`: paired FASTQ files, quoted (default: `US/fastq_files/`, where `US/download_data.sh` puts them when run inside `US/`)
+- `--db_dir`: folder with the classifier, mounted as `/db` (default: `db/` in this repository)
+- `--database`: path of the classifier inside the container, starting with `/db`
+
+`manifest.csv` uses `$PWD`, so run QIIME2 from the root of this repository when importing with it.
 
 ## Workflow
 
