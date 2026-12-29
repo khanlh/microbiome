@@ -11,7 +11,18 @@
 
 ## Run pipeline
    
-                    nextflow run main_3.nf -c nextflow.config
+```bash
+nextflow run main_3.nf \
+  --reads '/path/to/fastq/*_{1,2}.fastq.gz' \
+  --db_dir /absolute/path/to/db \
+  --database /db/Greengenes/gg_13_8_otus/gg13_8_classifier.qza
+```
+
+- `--reads`: paired FASTQ files, quoted (default: `US/fastq_files/`, where `US/download_data.sh` puts them when run inside `US/`)
+- `--db_dir`: folder with the classifier, mounted as `/db` (default: `db/` in this repository)
+- `--database`: path of the classifier inside the container, starting with `/db`
+
+`manifest.csv` uses `$PWD`, so run QIIME2 from the root of this repository when importing with it.
 
 ## Workflow
 
@@ -49,7 +60,7 @@
 
 > **Important:** This pipeline **does not currently include** a normalization step such as rarefaction. However, it is **strongly recommended** to normalize your feature table before performing any diversity analysis or taxonomic comparisons, to account for differences in sequencing depth across samples.
 
-After the pipeline finishes denoising with DADA2 and produces `table.qza`, you should manually normalize the table using QIIME2 or another appropriate tool.
+After the pipeline finishes denoising with DADA2 and produces `<sample>_table.qza`, you should manually normalize the table using QIIME2 or another appropriate tool.
 
 ---
 
