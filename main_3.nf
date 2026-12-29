@@ -2,7 +2,7 @@
 nextflow.enable.dsl=2
 
 // ---- INPUT ----
-params.reads = "/Users/khanlehoang/Documents/microbiome/nextflow/16S_metagenomic/US/*_{1,2}.fastq.gz"
+params.reads = "${projectDir}/US/fastq_files/*_{1,2}.fastq.gz"
 
 // ---- PROCESSES ----
 process FASTQC {
@@ -127,7 +127,7 @@ process QIIME2 {
     """
     mkdir -p qiime2_output
 
-    # chuyển txt -> biom
+    # convert txt -> biom
     biom convert \
       -i ${asv_table} \
       -o ${sample_id}_ASV_table.biom \
